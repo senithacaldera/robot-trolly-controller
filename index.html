@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Robot Trolley Control</title>
+    <title>Robot Trolley - HC-06 Bluetooth</title>
     <style>
         * {
             box-sizing: border-box;
@@ -17,58 +17,49 @@
             color: #ecf0f1;
             min-height: 100vh;
             padding: 20px;
-            overflow: hidden;
         }
         
         .container {
-            display: flex;
-            height: calc(100vh - 40px);
-            gap: 20px;
-            max-width: 1400px;
+            max-width: 1000px;
             margin: 0 auto;
-        }
-        
-        .left-panel {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-        
-        .right-panel {
-            flex: 1.2;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
+            background: rgba(30, 30, 46, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
         }
         
         header {
             text-align: center;
+            margin-bottom: 20px;
             padding: 15px;
             background: rgba(0, 0, 0, 0.3);
             border-radius: 15px;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
         }
         
         h1 {
             font-size: 2.2rem;
             color: #3498db;
             text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
-            margin-bottom: 5px;
+            margin-bottom: 10px;
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
         }
         
         .panel {
-            background: rgba(30, 30, 46, 0.8);
+            background: rgba(40, 40, 60, 0.8);
             border-radius: 15px;
-            padding: 20px;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
-            overflow: auto;
-        }
-        
-        .serial-panel {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
+            padding: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
         }
         
         h2 {
@@ -77,46 +68,48 @@
             text-align: center;
             border-bottom: 2px solid #3498db;
             padding-bottom: 8px;
+            font-size: 1.3rem;
         }
         
         .sensor-grid {
             display: grid;
             grid-template-columns: repeat(5, 1fr);
-            gap: 12px;
-            margin-bottom: 20px;
+            gap: 10px;
+            margin-bottom: 15px;
         }
         
         .sensor {
             height: 50px;
             background: #34495e;
-            border-radius: 10px;
+            border-radius: 8px;
             display: flex;
             justify-content: center;
             align-items: center;
             font-weight: bold;
             transition: all 0.3s ease;
-            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+            box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.5);
+            font-size: 0.9rem;
         }
         
         .sensor.active {
             background: #2ecc71;
-            box-shadow: 0 0 20px #2ecc71;
+            box-shadow: 0 0 15px #2ecc71;
         }
         
         .line-visualization {
             height: 80px;
             background: #34495e;
-            border-radius: 10px;
-            margin-bottom: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
             display: flex;
             justify-content: space-around;
             align-items: center;
-            padding: 0 15px;
-            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+            padding: 0 10px;
+            box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.5);
         }
         
         .line-segment {
-            width: 15%;
+            width: 16%;
             height: 70%;
             background: #2c3e50;
             border-radius: 5px;
@@ -125,30 +118,30 @@
         
         .line-segment.active {
             background: #f1c40f;
-            box-shadow: 0 0 15px #f1c40f;
+            box-shadow: 0 0 12px #f1c40f;
         }
         
         .direction-control {
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 12px;
-            margin-bottom: 20px;
+            gap: 10px;
+            margin-bottom: 15px;
         }
         
         .arrow {
-            width: 70px;
-            height: 70px;
+            width: 60px;
+            height: 60px;
             background: #34495e;
             border-radius: 50%;
             display: flex;
             justify-content: center;
             align-items: center;
-            font-size: 1.8rem;
+            font-size: 1.5rem;
             cursor: pointer;
             transition: all 0.2s ease;
             user-select: none;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
         }
         
         .arrow:active {
@@ -172,6 +165,7 @@
             display: flex;
             justify-content: space-between;
             margin-bottom: 8px;
+            font-size: 0.9rem;
         }
         
         input[type="range"] {
@@ -179,33 +173,27 @@
             height: 20px;
             -webkit-appearance: none;
             background: #34495e;
-            border-radius: 10px;
+            border-radius: 8px;
             outline: none;
         }
         
         input[type="range"]::-webkit-slider-thumb {
             -webkit-appearance: none;
-            width: 22px;
-            height: 22px;
+            width: 20px;
+            height: 20px;
             border-radius: 50%;
             background: #3498db;
             cursor: pointer;
         }
         
-        .joystick-container {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 15px;
-        }
-        
         .joystick {
-            width: 180px;
-            height: 180px;
+            width: 160px;
+            height: 160px;
             background: #34495e;
             border-radius: 50%;
+            margin: 0 auto;
             position: relative;
-            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.5);
+            box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.5);
             touch-action: none;
         }
         
@@ -215,48 +203,50 @@
             background: #3498db;
             border-radius: 50%;
             position: absolute;
-            top: 65px;
-            left: 65px;
+            top: 55px;
+            left: 55px;
             cursor: move;
-            box-shadow: 0 0 15px rgba(52, 152, 219, 0.5);
+            box-shadow: 0 0 12px rgba(52, 152, 219, 0.5);
         }
         
         .serial-monitor {
             background: #1e1e1e;
-            border-radius: 10px;
-            padding: 15px;
-            flex: 1;
+            border-radius: 8px;
+            padding: 12px;
+            height: 180px;
             overflow-y: auto;
             font-family: monospace;
-            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+            margin-top: 15px;
+            box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.5);
+            font-size: 0.85rem;
         }
         
         .serial-entry {
-            margin-bottom: 5px;
+            margin-bottom: 4px;
             color: #00ff00;
-            font-size: 0.9rem;
         }
         
         .connection-status {
             display: flex;
             align-items: center;
-            padding: 10px;
-            background: rgba(0, 0, 0, 0.3);
-            border-radius: 10px;
             margin-top: 15px;
+            padding: 8px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            font-size: 0.9rem;
         }
         
         .status-indicator {
-            width: 18px;
-            height: 18px;
+            width: 16px;
+            height: 16px;
             border-radius: 50%;
             background: #e74c3c;
-            margin-right: 10px;
+            margin-right: 8px;
         }
         
         .status-indicator.connected {
             background: #2ecc71;
-            box-shadow: 0 0 10px #2ecc71;
+            box-shadow: 0 0 8px #2ecc71;
         }
         
         .btn {
@@ -267,93 +257,85 @@
             border-radius: 5px;
             cursor: pointer;
             transition: all 0.3s ease;
+            font-size: 0.9rem;
         }
         
         .btn:hover {
             background: #2980b9;
         }
         
-        .control-section {
-            margin-bottom: 20px;
-        }
-        
-        .distance-alert {
-            background: #e74c3c;
-            color: white;
-            padding: 10px;
+        .hc06-info {
+            background: rgba(52, 152, 219, 0.2);
             border-radius: 8px;
-            text-align: center;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        
+        .hc06-info h3 {
+            color: #3498db;
+            margin-bottom: 10px;
+        }
+        
+        .hc06-info ul {
+            padding-left: 20px;
+            margin-bottom: 10px;
+        }
+        
+        .hc06-info li {
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .troubleshooting {
+            background: rgba(231, 76, 60, 0.2);
+            border-radius: 8px;
+            padding: 15px;
             margin-top: 15px;
-            display: none;
         }
         
-        .distance-alert.active {
-            display: block;
-            animation: pulse 1.5s infinite;
+        .troubleshooting h3 {
+            color: #e74c3c;
+            margin-bottom: 10px;
         }
         
-        @keyframes pulse {
-            0% { opacity: 0.7; }
-            50% { opacity: 1; }
-            100% { opacity: 0.7; }
+        .manual-connect {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
         }
         
-        .dashboard-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
+        .manual-connect input {
+            flex: 1;
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px solid #34495e;
+            background: #2c3e50;
+            color: white;
         }
         
-        @media (max-width: 1000px) {
-            .container {
-                flex-direction: column;
-                height: auto;
-            }
-            
-            .dashboard-grid {
-                grid-template-columns: 1fr;
-            }
+        .manual-connect-btn {
+            background: #2ecc71;
         }
         
-        .clear-btn {
-            background: #e74c3c;
+        .manual-connect-btn:hover {
+            background: #27ae60;
+        }
+        
+        .error {
+            color: #e74c3c;
             margin-top: 10px;
-        }
-        
-        .clear-btn:hover {
-            background: #c0392b;
+            font-size: 0.9rem;
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <div class="left-panel">
-            <header>
-                <h1>Robot Trolley Control</h1>
-                <p>Monitor and control your Arduino robot via Bluetooth</p>
-            </header>
-            
-            <div class="panel serial-panel">
-                <h2>Serial Monitor</h2>
-                <div class="serial-monitor" id="serial-monitor">
-                    <div class="serial-entry">>> System initialized. Ready to connect.</div>
-                    <div class="serial-entry">>> Place your robot on the line to begin.</div>
-                </div>
-                <button class="btn clear-btn" id="clear-btn">Clear Monitor</button>
-                
-                <div class="distance-alert" id="distance-alert">
-                    <strong>OBSTACLE DETECTED!</strong> Stopping robot.
-                </div>
-                
-                <div class="connection-status">
-                    <div class="status-indicator" id="status-indicator"></div>
-                    <span id="status-text">Disconnected</span>
-                    <button class="btn" id="connect-btn" style="margin-left: auto;">Connect Bluetooth</button>
-                </div>
-            </div>
-        </div>
+        <header>
+            <h1>Robot Trolley Control</h1>
+            <p>HC-06 Bluetooth Module Support</p>
+        </header>
         
-        <div class="right-panel">
+        <div class="dashboard">
             <div class="panel">
                 <h2>IR Sensor Status</h2>
                 
@@ -373,38 +355,73 @@
                     <div class="line-segment" id="line4"></div>
                     <div class="line-segment" id="line5"></div>
                 </div>
-            </div>
-            
-            <div class="dashboard-grid">
-                <div class="panel">
-                    <h2>Movement Control</h2>
-                    
-                    <div class="direction-control">
-                        <div class="arrow up" id="forward">↑</div>
-                        <div class="arrow stop" id="stop">●</div>
-                        <div class="arrow down" id="backward">↓</div>
+                
+                <h2>Base Speed Control</h2>
+                <div class="slider-container">
+                    <div class="slider-label">
+                        <span>PWM Speed:</span>
+                        <span id="speed-value">127</span>
                     </div>
-                    
-                    <h2>Base Speed Control</h2>
-                    <div class="slider-container">
-                        <div class="slider-label">
-                            <span>PWM Speed:</span>
-                            <span id="speed-value">127</span>
-                        </div>
-                        <input type="range" min="0" max="255" value="127" id="speed-slider">
-                    </div>
+                    <input type="range" min="0" max="255" value="127" id="speed-slider">
                 </div>
                 
-                <div class="panel">
-                    <h2>Joystick Control</h2>
-                    <div class="joystick-container">
-                        <div class="joystick" id="joystick">
-                            <div class="joystick-handle" id="joystick-handle"></div>
-                        </div>
-                        <div id="joystick-data">X: 0, Y: 0</div>
-                    </div>
+                <div class="connection-status">
+                    <div class="status-indicator" id="status-indicator"></div>
+                    <span id="status-text">Disconnected</span>
+                    <button class="btn" id="connect-btn" style="margin-left: auto;">Connect Bluetooth</button>
                 </div>
             </div>
+            
+            <div class="panel">
+                <h2>Movement Control</h2>
+                
+                <div class="direction-control">
+                    <div class="arrow up" id="forward">↑</div>
+                    <div class="arrow stop" id="stop">●</div>
+                    <div class="arrow down" id="backward">↓</div>
+                </div>
+                
+                <h2>Joystick Control</h2>
+                <div class="joystick" id="joystick">
+                    <div class="joystick-handle" id="joystick-handle"></div>
+                </div>
+                
+                <h2>Serial Monitor</h2>
+                <div class="serial-monitor" id="serial-monitor">
+                    <div class="serial-entry">>> System initialized. Ready to connect.</div>
+                    <div class="serial-entry">>> HC-06 Bluetooth module support enabled.</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hc06-info">
+            <h3>HC-06 Bluetooth Module Information</h3>
+            <p>The HC-06 Bluetooth module is a popular slave-only module for Arduino projects. Key details:</p>
+            <ul>
+                <li><strong>Default PIN:</strong> 1234</li>
+                <li><strong>Default Baud Rate:</strong> 9600</li>
+                <li><strong>Range:</strong> Up to 10 meters (30 feet)</li>
+                <li><strong>Operating Voltage:</strong> 3.6V - 6V (typically 5V for Arduino)</li>
+            </ul>
+            
+            <div class="manual-connect">
+                <input type="text" id="device-address" placeholder="Enter device address (e.g., 98:D3:31:FC:2D:32)">
+                <button class="btn manual-connect-btn" id="manual-connect-btn">Manual Connect</button>
+            </div>
+            <div id="manual-connect-error" class="error"></div>
+        </div>
+        
+        <div class="troubleshooting">
+            <h3>Connection Troubleshooting</h3>
+            <p>If your HC-06 module isn't being detected:</p>
+            <ul>
+                <li>Ensure the module is properly powered (5V and GND connected correctly)</li>
+                <li>Check that TX on HC-06 is connected to RX on Arduino and vice versa</li>
+                <li>Verify the module is in pairing mode (flashing LED)</li>
+                <li>Try resetting the module by cycling power</li>
+                <li>Some browsers may not support all Bluetooth features - try Chrome or Edge</li>
+                <li>Use the manual connect option above with your module's MAC address</li>
+            </ul>
         </div>
     </div>
 
@@ -438,27 +455,25 @@
             const serialMonitor = document.getElementById('serial-monitor');
             const joystick = document.getElementById('joystick');
             const joystickHandle = document.getElementById('joystick-handle');
-            const joystickData = document.getElementById('joystick-data');
-            const clearBtn = document.getElementById('clear-btn');
-            const distanceAlert = document.getElementById('distance-alert');
+            const manualConnectBtn = document.getElementById('manual-connect-btn');
+            const deviceAddressInput = document.getElementById('device-address');
+            const manualConnectError = document.getElementById('manual-connect-error');
             
             // Bluetooth variables
             let bluetoothDevice = null;
             let characteristic = null;
             let isConnected = false;
-            let obstacleDetected = false;
-            
-            // Initialize
-            simulateSensors();
+            let reconnectAttempts = 0;
+            const maxReconnectAttempts = 3;
             
             // Simulate sensor data for demonstration
             function simulateSensors() {
                 setInterval(() => {
                     if (!isConnected) return;
                     
-                    // Randomly activate sensors for demo
                     for (let i = 0; i < 5; i++) {
-                        const isActive = Math.random() > 0.7;
+                        // Randomly activate sensors for demo
+                        const isActive = Math.random() > 0.5;
                         
                         if (isActive) {
                             sensors[i].classList.add('active');
@@ -469,24 +484,10 @@
                         }
                     }
                     
-                    // Randomly simulate obstacle detection
-                    if (Math.random() > 0.9 && !obstacleDetected) {
-                        obstacleDetected = true;
-                        distanceAlert.classList.add('active');
-                        addToSerialMonitor("OBSTACLE DETECTED! Stopping robot.");
-                        
-                        // Auto-clear obstacle after 3 seconds
-                        setTimeout(() => {
-                            obstacleDetected = false;
-                            distanceAlert.classList.remove('active');
-                            addToSerialMonitor("Obstacle cleared. Resuming operation.");
-                        }, 3000);
-                    }
-                    
                     // Add to serial monitor
                     addToSerialMonitor("IR Sensors: " + 
                         Array.from(sensors).map(s => s.classList.contains('active') ? '1' : '0').join(' '));
-                }, 1500);
+                }, 1000);
             }
             
             // Add message to serial monitor
@@ -498,18 +499,13 @@
                 serialMonitor.scrollTop = serialMonitor.scrollHeight;
             }
             
-            // Clear serial monitor
-            clearBtn.addEventListener('click', function() {
-                serialMonitor.innerHTML = '';
-                addToSerialMonitor("Serial monitor cleared.");
-            });
-            
             // Update speed value display
             speedSlider.addEventListener('input', function() {
                 speedValue.textContent = this.value;
                 if (isConnected) {
                     addToSerialMonitor("Speed set to: " + this.value);
                     // Here you would send the speed value to Arduino
+                    sendDataToArduino("SPEED:" + this.value);
                 }
             });
             
@@ -518,6 +514,7 @@
                 if (isConnected) {
                     addToSerialMonitor("Moving FORWARD");
                     // Send forward command to Arduino
+                    sendDataToArduino("F");
                 }
             });
             
@@ -525,6 +522,7 @@
                 if (isConnected) {
                     addToSerialMonitor("STOPPING");
                     // Send stop command to Arduino
+                    sendDataToArduino("S");
                 }
             });
             
@@ -532,6 +530,7 @@
                 if (isConnected) {
                     addToSerialMonitor("Moving BACKWARD");
                     // Send backward command to Arduino
+                    sendDataToArduino("B");
                 }
             });
             
@@ -574,31 +573,27 @@
                 
                 joystickHandle.style.transform = `translate(${x}px, ${y}px)`;
                 
-                // Calculate direction and intensity
-                const intensity = Math.round(distance / maxDistance * 100);
-                const direction = Math.round(angle * 180 / Math.PI);
-                
-                joystickData.textContent = `X: ${Math.round(x/10)}, Y: ${Math.round(y/10)}`;
-                
                 if (isConnected) {
-                    // Only send updates if movement is significant
-                    if (intensity > 10) {
-                        addToSerialMonitor(`Joystick: ${direction}°, Intensity: ${intensity}%`);
-                        // Here you would send joystick data to Arduino
-                    }
+                    // Calculate direction and intensity
+                    const intensity = Math.round(distance / maxDistance * 100);
+                    const direction = Math.round(angle * 180 / Math.PI);
+                    
+                    addToSerialMonitor(`Joystick: ${direction}°, Intensity: ${intensity}%`);
+                    // Here you would send joystick data to Arduino
+                    sendDataToArduino(`J:${direction},${intensity}`);
                 }
             }
             
             function stopJoystickMove() {
                 joystickMoved = false;
                 joystickHandle.style.transform = 'translate(0, 0)';
-                joystickData.textContent = 'X: 0, Y: 0';
                 document.removeEventListener('mousemove', moveJoystick);
                 document.removeEventListener('touchmove', moveJoystick);
                 
                 if (isConnected) {
                     addToSerialMonitor("Joystick centered");
                     // Send stop command or center position to Arduino
+                    sendDataToArduino("J:0,0");
                 }
             }
             
@@ -611,43 +606,154 @@
                 }
             });
             
+            // Manual connection
+            manualConnectBtn.addEventListener('click', function() {
+                const deviceAddress = deviceAddressInput.value.trim();
+                if (!deviceAddress) {
+                    manualConnectError.textContent = "Please enter a device address";
+                    return;
+                }
+                
+                manualConnectError.textContent = "";
+                connectToDeviceByAddress(deviceAddress);
+            });
+            
             function connectBluetooth() {
-                addToSerialMonitor("Requesting Bluetooth device...");
+                addToSerialMonitor("Searching for HC-06 Bluetooth device...");
                 
-                // This is a simplified example - actual implementation would vary
-                // based on your Bluetooth device's services and characteristics
-                
+                // Try to find HC-06 with multiple approaches
                 navigator.bluetooth.requestDevice({
                     filters: [
-                        { namePrefix: "HC-" }, // Common prefix for HC Bluetooth modules
-                        { services: ['0000ffe0-0000-1000-8000-00805f9b34fb'] } // Common service UUID
+                        { name: 'HC-06' },
+                        { namePrefix: 'HC-' },
+                        { services: ['0000ffe0-0000-1000-8000-00805f9b34fb'] }, // Common service UUID
+                        { services: ['00001101-0000-1000-8000-00805f9b34fb'] }  // Serial Port Profile
+                    ],
+                    optionalServices: [
+                        '0000ffe0-0000-1000-8000-00805f9b34fb',
+                        '0000ffe1-0000-1000-8000-00805f9b34fb',
+                        '00001101-0000-1000-8000-00805f9b34fb'
                     ]
                 })
                 .then(device => {
                     bluetoothDevice = device;
-                    addToSerialMonitor(`Connecting to ${device.name}...`);
+                    addToSerialMonitor(`Found device: ${device.name}`);
+                    addToSerialMonitor(`Device ID: ${device.id}`);
                     
                     return device.gatt.connect();
                 })
                 .then(server => {
+                    addToSerialMonitor("Connected to GATT server");
                     addToSerialMonitor("Getting service...");
-                    return server.getPrimaryService('0000ffe0-0000-1000-8000-00805f9b34fb');
+                    
+                    // Try multiple services
+                    return server.getPrimaryService('0000ffe0-0000-1000-8000-00805f9b34fb')
+                        .catch(() => {
+                            addToSerialMonitor("Trying alternate service...");
+                            return server.getPrimaryService('00001101-0000-1000-8000-00805f9b34fb');
+                        });
                 })
                 .then(service => {
+                    addToSerialMonitor("Service found");
                     addToSerialMonitor("Getting characteristic...");
-                    return service.getCharacteristic('0000ffe1-0000-1000-8000-00805f9b34fb');
+                    
+                    // Try multiple characteristics
+                    return service.getCharacteristic('0000ffe1-0000-1000-8000-00805f9b34fb')
+                        .catch(() => {
+                            addToSerialMonitor("Trying alternate characteristic...");
+                            return service.getCharacteristic('00001101-0000-1000-8000-00805f9b34fb');
+                        });
                 })
                 .then(char => {
                     characteristic = char;
                     isConnected = true;
                     statusIndicator.classList.add('connected');
-                    statusText.textContent = `Connected to ${bluetoothDevice.name}`;
+                    statusText.textContent = `Connected to ${bluetoothDevice.name || 'Bluetooth Device'}`;
                     connectBtn.textContent = "Disconnect";
                     addToSerialMonitor("Bluetooth connected successfully!");
+                    reconnectAttempts = 0;
+                    
+                    // Start simulating sensor data
+                    simulateSensors();
                 })
                 .catch(error => {
-                    addToSerialMonitor(`Bluetooth error: ${error}`);
+                    addToSerialMonitor(`Connection error: ${error}`);
                     console.error('Bluetooth error:', error);
+                    
+                    if (reconnectAttempts < maxReconnectAttempts) {
+                        reconnectAttempts++;
+                        addToSerialMonitor(`Retrying connection (${reconnectAttempts}/${maxReconnectAttempts})...`);
+                        setTimeout(connectBluetooth, 1000);
+                    } else {
+                        addToSerialMonitor("Failed to connect after multiple attempts. Please check your HC-06 module.");
+                        addToSerialMonitor("Try using the manual connection option with your module's MAC address.");
+                    }
+                });
+            }
+            
+            function connectToDeviceByAddress(address) {
+                addToSerialMonitor(`Attempting to connect to device at address: ${address}`);
+                
+                // This is a more advanced approach that might work with some browsers
+                navigator.bluetooth.requestDevice({
+                    filters: [{ 
+                        // Some browsers allow connecting by device address
+                        // Note: This doesn't work in all browsers due to privacy restrictions
+                    }],
+                    optionalServices: [
+                        '0000ffe0-0000-1000-8000-00805f9b34fb',
+                        '0000ffe1-0000-1000-8000-00805f9b34fb',
+                        '00001101-0000-1000-8000-00805f9b34fb'
+                    ]
+                })
+                .then(device => {
+                    if (device.id.includes(address.replace(/:/g, '').toLowerCase())) {
+                        bluetoothDevice = device;
+                        addToSerialMonitor(`Found device with matching address: ${device.name || 'Unknown'}`);
+                        return device.gatt.connect();
+                    } else {
+                        throw new Error("Device address doesn't match");
+                    }
+                })
+                .then(server => {
+                    addToSerialMonitor("Connected to GATT server");
+                    
+                    // Try to discover services
+                    return server.getPrimaryServices();
+                })
+                .then(services => {
+                    addToSerialMonitor(`Found ${services.length} services`);
+                    for (const service of services) {
+                        addToSerialMonitor(`Service: ${service.uuid}`);
+                    }
+                    
+                    // Try the most common service for HC-06
+                    return services[0].getCharacteristics();
+                })
+                .then(characteristics => {
+                    addToSerialMonitor(`Found ${characteristics.length} characteristics`);
+                    for (const char of characteristics) {
+                        addToSerialMonitor(`Characteristic: ${char.uuid}`);
+                    }
+                    
+                    if (characteristics.length > 0) {
+                        characteristic = characteristics[0];
+                        isConnected = true;
+                        statusIndicator.classList.add('connected');
+                        statusText.textContent = `Connected to device`;
+                        connectBtn.textContent = "Disconnect";
+                        addToSerialMonitor("Bluetooth connected successfully via manual address!");
+                        reconnectAttempts = 0;
+                        
+                        // Start simulating sensor data
+                        simulateSensors();
+                    } else {
+                        throw new Error("No characteristics found");
+                    }
+                })
+                .catch(error => {
+                    addToSerialMonitor(`Manual connection failed: ${error}`);
+                    manualConnectError.textContent = "Connection failed. Please check the address and try again.";
                 });
             }
             
@@ -661,14 +767,14 @@
                 statusText.textContent = "Disconnected";
                 connectBtn.textContent = "Connect Bluetooth";
                 addToSerialMonitor("Bluetooth disconnected");
+                reconnectAttempts = 0;
             }
             
-            // Function to send data to Arduino (example)
+            // Function to send data to Arduino
             function sendDataToArduino(data) {
                 if (!isConnected || !characteristic) return;
                 
                 // Convert data to a format suitable for your Arduino
-                // This is just an example - implementation depends on your protocol
                 const encoder = new TextEncoder();
                 characteristic.writeValue(encoder.encode(data))
                 .then(() => {
@@ -676,8 +782,19 @@
                 })
                 .catch(error => {
                     addToSerialMonitor(`Send error: ${error}`);
+                    // Try to reconnect if sending fails
+                    if (!bluetoothDevice.gatt.connected) {
+                        addToSerialMonitor("Connection lost. Attempting to reconnect...");
+                        disconnectBluetooth();
+                        setTimeout(connectBluetooth, 1000);
+                    }
                 });
             }
+            
+            // Add helpful information about HC-06
+            addToSerialMonitor("HC-06 default PIN: 1234");
+            addToSerialMonitor("HC-06 default baud rate: 9600");
+            addToSerialMonitor("If automatic connection fails, find your module's MAC address and use manual connection");
         });
     </script>
 </body>
